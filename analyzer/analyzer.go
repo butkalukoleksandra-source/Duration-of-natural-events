@@ -44,6 +44,15 @@ type AnalysisResult struct {
 	Repeats    []RepeatedDuration
 }
 
+func (d *Dataset) Durations() []NaturalEventDuration {
+	if d == nil {
+		return nil
+	}
+	copied := make([]NaturalEventDuration, len(d.durations))
+	copy(copied, d.durations)
+	return copied
+}
+
 func NewDataset(subject string, durations []NaturalEventDuration) (*Dataset, error) {
 	subject = strings.TrimSpace(subject)
 	if subject == "" {

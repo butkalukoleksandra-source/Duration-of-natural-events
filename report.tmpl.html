@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Звіт №{{.VariantNumber}} — {{.Subject}}</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #172033; background: #eef3f8; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 32px 16px; }
+    main { max-width: 1000px; margin: auto; background: white; padding: 36px; border-top: 6px solid #0b7189; }
+    h1, h2 { line-height: 1.25; }
+    h1 { overflow-wrap: anywhere; margin: 10px 0; }
+    h2 { margin-top: 32px; }
+    p { line-height: 1.55; overflow-wrap: anywhere; }
+    .eyebrow { color: #0b7189; font-size: .82rem; font-weight: 800; letter-spacing: .08em; }
+    .meta { color: #526174; font-size: .92rem; }
+    .cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin: 26px 0; }
+    .card { background: #edf7f8; border: 1px solid #cbdde2; padding: 14px; border-radius: 6px; }
+    .card strong { display: block; font-size: 1.55rem; margin-top: 8px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    caption { text-align: left; color: #526174; padding-bottom: 10px; line-height: 1.5; }
+    th, td { padding: 11px 9px; border-bottom: 1px solid #dce5ec; text-align: left; }
+    th { background: #172033; color: white; }
+    td { overflow-wrap: anywhere; }
+    .number { text-align: right; font-variant-numeric: tabular-nums; }
+    footer { margin-top: 28px; border-top: 1px solid #dce5ec; padding-top: 14px; color: #526174; font-size: .9rem; }
+    @media (max-width: 760px) { .cards { grid-template-columns: repeat(2, 1fr); } main { padding: 22px; } }
+    @media (max-width: 480px) { .cards { grid-template-columns: 1fr; } body { padding: 0; } main { padding: 18px; } }
+    @media print { body { background: white; padding: 0; } main { padding: 0; border: 0; } }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">ЛАБОРАТОРНА РОБОТА №4 · ВАРІАНТ {{.VariantNumber}}</p>
+    <h1>{{.VariantName}}</h1>
+    <p><strong>Предметний параметр:</strong> {{.Subject}}</p>
+    <p class="meta">
+      Походження набору: {{.Origin}} · режим запуску: {{.Mode}}<br>
+      Отримано: {{.ObtainedAt}} · звіт сформовано: {{.GeneratedAt}}
+      {{if .Seed}}<br>Seed: {{.Seed}}{{end}}
+    </p>
+  </header>
+
+  <section aria-label="Основні показники" class="cards">
+    <div class="card">Кількість<strong>{{.Count}}</strong></div>
+    <div class="card">Сума ({{.Units}})<strong>{{.Sum}}</strong></div>
+    <div class="card">Мінімум ({{.Units}})<strong>{{.Minimum}}</strong></div>
+    <div class="card">Максимум ({{.Units}})<strong>{{.Maximum}}</strong></div>
+    <div class="card">Середнє ({{.Units}})<strong>{{printf "%.2f" .Average}}</strong></div>
+  </section>
+
+  <section>
+    <h2>Повний набір значень</h2>
+    <div class="table-wrap">
+      <table>
+        <caption>Позиції збережені у вихідному порядку. Значення вимірюються в {{.Units}}.</caption>
+        <thead><tr><th scope="col">№</th><th scope="col">Тривалість ({{.Units}})</th></tr></thead>
+        <tbody>
+        {{range .Rows}}<tr><td class="number">{{.Position}}</td><td class="number">{{.Value}}</td></tr>{{end}}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Категорії</h2>
+    <div class="table-wrap">
+      <table>
+        <caption>Показано всі предметні категорії, включно з нульовою кількістю.</caption>
+        <thead><tr><th scope="col">Категорія</th><th scope="col">Діапазон ({{.Units}})</th><th scope="col">Кількість</th></tr></thead>
+        <tbody>
+        {{range .Categories}}<tr><td>{{.Name}}</td><td class="number">{{.Min}}–{{.Max}}</td><td class="number">{{.Count}}</td></tr>{{end}}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Повтори</h2>
+    {{if .Repeats}}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Значення ({{.Units}})</th><th scope="col">Частота</th></tr></thead>
+        <tbody>
+        {{range .Repeats}}<tr><td class="number">{{.Value}}</td><td class="number">{{.Frequency}}</td></tr>{{end}}
+        </tbody>
+      </table>
+    </div>
+    {{else}}<p>Повторів немає.</p>{{end}}
+  </section>
+
+  <footer>
+    <p><strong>Як читати показники:</strong> сума — сума всіх тривалостей; мінімум і максимум — крайні значення; середнє — сума, поділена на кількість. Середнє в звіті показано до двох знаків після коми, у JSON зберігаються вихідні цілі значення без попереднього округлення.</p>
+  </footer>
+</main>
+</body>
+</html>
