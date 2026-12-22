@@ -254,6 +254,12 @@ func runAnalyze(args []string, stdout, stderr io.Writer) int {
 			return 2
 		}
 	}
+	if mode == "offline" && inputSet {
+		if equal, err := samePath(inputPath, reportTemplatePath); err != nil || equal {
+			fmt.Fprintln(stderr, "error: --input must not be the report template")
+			return 2
+		}
+	}
 
 	if saveSet {
 		if err := requireNewOutput(savePath); err != nil {

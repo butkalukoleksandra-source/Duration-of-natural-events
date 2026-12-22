@@ -8,6 +8,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/butkalukoleksandra-source/Duration-of-natural-events/analyzer"
 )
 
 func TestRunAnalyzeValidation(t *testing.T) {
@@ -196,5 +198,60 @@ func TestInputSizeAndTemplateCollision(t *testing.T) {
 	code := run([]string{"analyze", "--mode", "offline", "--input", "dataset.json", "--report", reportTemplatePath}, &stdout, &stderr)
 	if code != 2 {
 		t.Fatalf("template collision code=%d stderr=%q", code, stderr.String())
+	}
+}
+
+func TestDatasetSizeBoundaries(t *testing.T) {
+	for _, count := range []int{5, 100} {
+		values := make([]int, count)
+		for i := range values {
+			values[i] = i%analyzer.MaxDuration + 1
+		}
+		dataset := DatasetFile{
+			SchemaVersion: schemaVersion,
+			Variant:       variantID,
+			Subject:       "Вінниця",
+			Values:        values,
+			Units:         "дні",
+			Origin:        "generator",
+			ObtainedAt:    "2026-12-22T15:00:00+02:00",
+			Count:         count,
+		}
+		if err := validateDatasetFile(dataset); err != nil {
+			t.Fatalf("count %d rejected: %v", count, err)
+		}
+	}
+	for _, count := range []int{4, 101} {
+		values := make([]int, count)
+		dataset := DatasetFile{
+			SchemaVersion: schemaVersion,
+			Variant:       variantID,
+			Subject:       "Вінниця",
+			Values:        values,
+			Units:         "дні",
+			Origin:        "generator",
+			ObtainedAt:    "2026-12-22T15:00:00+02:00",
+			Count:         count,
+		}
+		if err := validateDatasetFile(dataset); err == nil {
+			t.Fatalf("count %d accepted", count)
+		}
+	}
+}
+
+func TestJSONSavedBeforeUnavailableReport(t *testing.T) {
+	dir := t.TempDir()
+	savePath := filepath.Join(dir, "dataset.json")
+	reportPath := filepath.Join(dir, "missing", "report.html")
+	var stdout, stderr bytes.Buffer
+	code := run([]string{"analyze", "--mode", "online", "--count", "5", "--subject", "Вінниця", "--save", savePath, "--report", reportPath}, &stdout, &stderr)
+	if code != 1 {
+		t.Fatalf("partial output code=%d stderr=%q", code, stderr.String())
+	}
+	if _, err := os.Stat(savePath); err != nil {
+		t.Fatalf("JSON output missing after partial failure: %v", err)
+	}
+	if !bytes.Contains(stdout.Bytes(), []byte("JSON-набір уже створено")) && !bytes.Contains(stderr.Bytes(), []byte(savePath)) {
+		t.Fatal("partial failure does not report the created JSON path")
 	}
 }
