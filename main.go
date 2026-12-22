@@ -242,6 +242,31 @@ func runAnalyze(args []string, stdout, stderr io.Writer) int {
 			return 2
 		}
 	}
+	if saveSet {
+		if equal, err := samePath(savePath, reportTemplatePath); err != nil || equal {
+			fmt.Fprintln(stderr, "error: --save must not overwrite the report template")
+			return 2
+		}
+	}
+	if reportSet {
+		if equal, err := samePath(reportPath, reportTemplatePath); err != nil || equal {
+			fmt.Fprintln(stderr, "error: --report must not overwrite the report template")
+			return 2
+		}
+	}
+
+	if saveSet {
+		if err := requireNewOutput(savePath); err != nil {
+			fmt.Fprintf(stderr, "error: %v\n", err)
+			return 1
+		}
+	}
+	if reportSet {
+		if err := requireNewOutput(reportPath); err != nil {
+			fmt.Fprintf(stderr, "error: %v\n", err)
+			return 1
+		}
+	}
 
 	if reportSet {
 		view, err := buildReportView(stored, dataset, result, mode, now)
@@ -510,6 +535,17 @@ func samePath(first, second string) (bool, error) {
 		return false, err
 	}
 	return filepath.Clean(firstAbs) == filepath.Clean(secondAbs), nil
+}
+
+func requireNewOutput(path string) error {
+	_, err := os.Lstat(path)
+	if err == nil {
+		return fmt.Errorf("output %q already exists", path)
+	}
+	if !os.IsNotExist(err) {
+		return fmt.Errorf("checking output %q: %w", path, err)
+	}
+	return nil
 }
 
 type modeValue struct {

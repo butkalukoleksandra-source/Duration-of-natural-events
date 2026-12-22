@@ -181,3 +181,20 @@ func TestReadDatasetRejectsSecondDocumentAndUnknownField(t *testing.T) {
 		t.Fatal("unknown field accepted")
 	}
 }
+
+func TestInputSizeAndTemplateCollision(t *testing.T) {
+	dir := t.TempDir()
+	largePath := filepath.Join(dir, "large.json")
+	if err := os.WriteFile(largePath, make([]byte, maxInputBytes+1), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := readDatasetFile(largePath); err == nil {
+		t.Fatal("file larger than 1 MiB accepted")
+	}
+
+	var stdout, stderr bytes.Buffer
+	code := run([]string{"analyze", "--mode", "offline", "--input", "dataset.json", "--report", reportTemplatePath}, &stdout, &stderr)
+	if code != 2 {
+		t.Fatalf("template collision code=%d stderr=%q", code, stderr.String())
+	}
+}
