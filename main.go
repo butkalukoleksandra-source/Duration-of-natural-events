@@ -117,6 +117,7 @@ func runAnalyze(args []string, stdout, stderr io.Writer) int {
 	var dataset *analyzer.Dataset
 	var stored DatasetFile
 	var now = time.Now()
+	var err error
 
 	if mode == "offline" {
 		if countSet || subjectSet || seedSet || saveSet {
@@ -134,7 +135,7 @@ func runAnalyze(args []string, stdout, stderr io.Writer) int {
 		if !inputSet {
 			inputPath = "dataset.json"
 		}
-		stored, err := readDatasetFile(inputPath)
+		stored, err = readDatasetFile(inputPath)
 		if err != nil {
 			fmt.Fprintf(stderr, "error: %v\n", err)
 			return 1

@@ -78,6 +78,9 @@ func TestJSONSaveAndOfflineReanalysis(t *testing.T) {
 	if !bytes.Contains(html, []byte("&lt;b&gt;Вінниця&lt;/b&gt; &amp; тест")) {
 		t.Fatal("subject must be rendered as escaped text")
 	}
+	if !bytes.Contains(html, []byte("Походження набору: generator")) {
+		t.Fatal("offline report must preserve dataset origin")
+	}
 	if bytes.Contains(html, []byte("<b>Вінниця</b>")) {
 		t.Fatal("unsafe subject markup escaped incorrectly")
 	}
