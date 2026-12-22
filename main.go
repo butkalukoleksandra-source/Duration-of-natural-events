@@ -201,7 +201,7 @@ func printTopHelp(w io.Writer) {
 
 func writeResult(w io.Writer, subject string, values []analyzer.NaturalEventDuration, result analyzer.AnalysisResult) {
 	fmt.Fprintf(w, "Тривалість подій для категорії %q (дні): %v\n", subject, values)
-	fmt.Fprintf(w, "Кількість спочережень: %d\n", result.Count)
+	fmt.Fprintf(w, "Кількість спостережень: %d\n", result.Count)
 	fmt.Fprintf(w, "Сумарна тривалість: %d днів\n", result.Sum)
 	fmt.Fprintf(w, "Мінімум: %d днів\n", result.Minimum)
 	fmt.Fprintf(w, "Максимум: %d днів\n", result.Maximum)
