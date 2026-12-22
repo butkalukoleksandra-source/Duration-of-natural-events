@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Звіт №3 — Вінниця</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #172033; background: #eef3f8; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 32px 16px; }
+    main { max-width: 1000px; margin: auto; background: white; padding: 36px; border-top: 6px solid #0b7189; }
+    h1, h2 { line-height: 1.25; }
+    h1 { overflow-wrap: anywhere; margin: 10px 0; }
+    h2 { margin-top: 32px; }
+    p { line-height: 1.55; overflow-wrap: anywhere; }
+    .eyebrow { color: #0b7189; font-size: .82rem; font-weight: 800; letter-spacing: .08em; }
+    .meta { color: #526174; font-size: .92rem; }
+    .cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin: 26px 0; }
+    .card { background: #edf7f8; border: 1px solid #cbdde2; padding: 14px; border-radius: 6px; }
+    .card strong { display: block; font-size: 1.55rem; margin-top: 8px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    caption { text-align: left; color: #526174; padding-bottom: 10px; line-height: 1.5; }
+    th, td { padding: 11px 9px; border-bottom: 1px solid #dce5ec; text-align: left; }
+    th { background: #172033; color: white; }
+    td { overflow-wrap: anywhere; }
+    .number { text-align: right; font-variant-numeric: tabular-nums; }
+    footer { margin-top: 28px; border-top: 1px solid #dce5ec; padding-top: 14px; color: #526174; font-size: .9rem; }
+    @media (max-width: 760px) { .cards { grid-template-columns: repeat(2, 1fr); } main { padding: 22px; } }
+    @media (max-width: 480px) { .cards { grid-template-columns: 1fr; } body { padding: 0; } main { padding: 18px; } }
+    @media print { body { background: white; padding: 0; } main { padding: 0; border: 0; } }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">ЛАБОРАТОРНА РОБОТА №4 · ВАРІАНТ 3</p>
+    <h1>Тривалість природних подій</h1>
+    <p><strong>Предметний параметр:</strong> Вінниця</p>
+    <p class="meta">
+      Походження набору: generator · режим запуску: online<br>
+      Отримано: 2026-12-22T14:58:28Z · звіт сформовано: 2026-12-22T14:58:28Z
+      <br>Seed: 42
+    </p>
+  </header>
+
+  <section aria-label="Основні показники" class="cards">
+    <div class="card">Кількість<strong>20</strong></div>
+    <div class="card">Сума (дні)<strong>3488</strong></div>
+    <div class="card">Мінімум (дні)<strong>13</strong></div>
+    <div class="card">Максимум (дні)<strong>338</strong></div>
+    <div class="card">Середнє (дні)<strong>174.40</strong></div>
+  </section>
+
+  <section>
+    <h2>Повний набір значень</h2>
+    <div class="table-wrap">
+      <table>
+        <caption>Позиції збережені у вихідному порядку. Значення вимірюються в дні.</caption>
+        <thead><tr><th scope="col">№</th><th scope="col">Тривалість (дні)</th></tr></thead>
+        <tbody>
+        <tr><td class="number">1</td><td class="number">236</td></tr><tr><td class="number">2</td><td class="number">13</td></tr><tr><td class="number">3</td><td class="number">129</td></tr><tr><td class="number">4</td><td class="number">131</td></tr><tr><td class="number">5</td><td class="number">234</td></tr><tr><td class="number">6</td><td class="number">86</td></tr><tr><td class="number">7</td><td class="number">118</td></tr><tr><td class="number">8</td><td class="number">232</td></tr><tr><td class="number">9</td><td class="number">244</td></tr><tr><td class="number">10</td><td class="number">54</td></tr><tr><td class="number">11</td><td class="number">175</td></tr><tr><td class="number">12</td><td class="number">338</td></tr><tr><td class="number">13</td><td class="number">226</td></tr><tr><td class="number">14</td><td class="number">139</td></tr><tr><td class="number">15</td><td class="number">218</td></tr><tr><td class="number">16</td><td class="number">314</td></tr><tr><td class="number">17</td><td class="number">213</td></tr><tr><td class="number">18</td><td class="number">177</td></tr><tr><td class="number">19</td><td class="number">166</td></tr><tr><td class="number">20</td><td class="number">45</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Категорії</h2>
+    <div class="table-wrap">
+      <table>
+        <caption>Показано всі предметні категорії, включно з нульовою кількістю.</caption>
+        <thead><tr><th scope="col">Категорія</th><th scope="col">Діапазон (дні)</th><th scope="col">Кількість</th></tr></thead>
+        <tbody>
+        <tr><td>Коротка</td><td class="number">1–7</td><td class="number">0</td></tr><tr><td>Середня</td><td class="number">8–30</td><td class="number">1</td></tr><tr><td>Тривала</td><td class="number">31–120</td><td class="number">4</td></tr><tr><td>Дуже тривала</td><td class="number">121–365</td><td class="number">15</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Повтори</h2>
+    <p>Повторів немає.</p>
+  </section>
+
+  <footer>
+    <p><strong>Як читати показники:</strong> сума — сума всіх тривалостей; мінімум і максимум — крайні значення; середнє — сума, поділена на кількість. Середнє в звіті показано до двох знаків після коми, у JSON зберігаються вихідні цілі значення без попереднього округлення.</p>
+  </footer>
+</main>
+</body>
+</html>
