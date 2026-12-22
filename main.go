@@ -7,7 +7,7 @@ import (
 	"os"
 	"strings"
 
-	"Duration/analyzer"
+	"github.com/butkalukoleksandra-source/Duration-of-natural-events/analyzer"
 )
 
 const (
