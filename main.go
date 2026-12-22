@@ -1,214 +1,221 @@
 package main
 
 import (
-	"bufio"
+	"flag"
 	"fmt"
-	"math/rand"
+	"io"
 	"os"
-	"reflect"
-	"strconv"
 	"strings"
-	"time"
+
+	"Duration/analyzer"
+)
+
+const (
+	appName       = "Duration of Natural Events"
+	appVersion    = "1.0.0"
+	variantName   = "Тривалість природних подій"
+	variantNumber = "3"
 )
 
 func main() {
-	const (
-		minCount = 5
-		maxCount = 100
-		minDays  = 1
-		maxDays  = 365
-		seed     = int64(42)
+	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
+}
+
+func run(args []string, stdout, stderr io.Writer) int {
+	if len(args) == 0 {
+		fmt.Fprintln(stderr, "error: missing subcommand")
+		printTopHelp(stderr)
+		return 2
+	}
+
+	switch args[0] {
+	case "analyze":
+		return runAnalyze(args[1:], stdout, stderr)
+	case "help":
+		if len(args) != 1 {
+			fmt.Fprintln(stderr, "error: help does not accept arguments")
+			return 2
+		}
+		printTopHelp(stdout)
+		return 0
+	case "version":
+		if len(args) != 1 {
+			fmt.Fprintln(stderr, "error: version does not accept arguments")
+			return 2
+		}
+		fmt.Fprintf(stdout, "%s %s\n", appName, appVersion)
+		return 0
+	default:
+		fmt.Fprintf(stderr, "error: unknown subcommand %q\n", args[0])
+		printTopHelp(stderr)
+		return 2
+	}
+}
+
+func runAnalyze(args []string, stdout, stderr io.Writer) int {
+	fs := flag.NewFlagSet("analyze", flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	fs.Usage = func() {
+		fmt.Fprintf(stderr, "Usage: %s analyze --count 20 --subject \"Вінниця\" [--seed 42]\n\n", appName)
+		fmt.Fprintf(stderr, "Options:\n")
+		fs.PrintDefaults()
+	}
+
+	count := 0
+	subject := ""
+	seed := int64(0)
+	seedSet := false
+	countSet := false
+	subjectSet := false
+
+	fs.Var(&countValue{value: &count, set: &countSet}, "count", "number of observations (5-100)")
+	fs.Var(&subjectValue{value: &subject, set: &subjectSet}, "subject", "natural event category")
+	fs.Var(&seedValue{value: &seed, set: &seedSet}, "seed", "optional reproducible generation seed")
+
+	if err := fs.Parse(args); err != nil {
+		if err == flag.ErrHelp {
+			return 0
+		}
+		fmt.Fprintf(stderr, "error: invalid arguments: %v\n", err)
+		return 2
+	}
+	if fs.NArg() != 0 {
+		fmt.Fprintf(stderr, "error: unexpected positional arguments: %s\n", strings.Join(fs.Args(), " "))
+		return 2
+	}
+	if !countSet {
+		fmt.Fprintln(stderr, "error: missing required --count")
+		return 2
+	}
+	if !subjectSet {
+		fmt.Fprintln(stderr, "error: missing required --subject")
+		return 2
+	}
+	if count < analyzer.MinCount || count > analyzer.MaxCount {
+		fmt.Fprintf(stderr, "error: --count must be between %d and %d\n", analyzer.MinCount, analyzer.MaxCount)
+		return 2
+	}
+
+	subject = strings.TrimSpace(subject)
+	if subject == "" {
+		fmt.Fprintln(stderr, "error: --subject must not be empty")
+		return 2
+	}
+	if len([]rune(subject)) > analyzer.MaxSubjectLen {
+		fmt.Fprintf(stderr, "error: --subject must not exceed %d characters\n", analyzer.MaxSubjectLen)
+		return 2
+	}
+
+	var (
+		values []analyzer.NaturalEventDuration
+		err    error
 	)
-
-	reader := bufio.NewReader(os.Stdin)
-	var count int
-
-	for {
-		fmt.Printf("Введіть кількість спостережень (%d–%d): ", minCount, maxCount)
-
-		line, err := reader.ReadString('\n')
-		if err != nil && len(line) == 0 {
-			fmt.Println("\nНе вдалося прочитати введення.")
-			return
-		}
-
-		parsed, parseErr := strconv.Atoi(strings.TrimSpace(line))
-		if parseErr != nil {
-			fmt.Println("Помилка: введіть ціле число.")
-			continue
-		}
-		if parsed < minCount || parsed > maxCount {
-			fmt.Printf("Помилка: кількість має бути в межах %d–%d.\n", minCount, maxCount)
-			continue
-		}
-
-		count = parsed
-		break
-	}
-
-	var category string
-	for {
-		fmt.Print("Введіть категорію природної події (наприклад, Wildfires): ")
-
-		line, err := reader.ReadString('\n')
-		if err != nil && len(line) == 0 {
-			fmt.Println(" Не вдалося прочитати введення.")
-			return
-		}
-
-		category = strings.TrimSpace(line)
-		if category == "" {
-			fmt.Println("Помилка: категорія не може бути порожньою.")
-			continue
-		}
-		break
-	}
-
-	var number int
-	for {
-		fmt.Print("Введіть число в діапазоні від 1 до 365: ")
-
-		line, err := reader.ReadString('\n')
-		if err != nil && len(line) == 0 {
-			fmt.Println("Не вдалося прочитати введення.")
-			return
-		}
-
-		parsed, parseErr := strconv.Atoi(strings.TrimSpace(line))
-		if parseErr != nil {
-			fmt.Println("Помилка: введіть ціле число.")
-			continue
-		}
-		if parsed < minDays || parsed > maxDays {
-			fmt.Printf("Помилка: число має бути в межах %d–%d.\n", minDays, maxDays)
-			continue
-		}
-
-		number = parsed
-		break
-	}
-
-	if number >= 1 && number <= 7 {
-		fmt.Printf("Число %d належить до категорії «Коротка» (1–7).\n", number)
-	} else if number >= 8 && number <= 30 {
-		fmt.Printf("Число %d належить до категорії «Середня» (8–30).\n", number)
-	} else if number >= 31 && number <= 120 {
-		fmt.Printf("Число %d належить до категорії «Тривала» (31–120).\n", number)
+	if seedSet {
+		values, err = analyzer.GenerateSeed(count, subject, seed)
 	} else {
-		fmt.Printf("Число %d належить до категорії «Дуже тривала» (121–365).\n", number)
+		values, err = analyzer.Generate(count, subject)
+	}
+	if err != nil {
+		fmt.Fprintf(stderr, "error: generator failed: %v\n", err)
+		return 1
 	}
 
-	rng := rand.New(rand.NewSource(time.Now().UnixNano()))
-	values := make([]int, count)
-	for i := range values {
-		values[i] = minDays + rng.Intn(maxDays-minDays+1)
+	dataset, err := analyzer.NewDataset(subject, values)
+	if err != nil {
+		fmt.Fprintf(stderr, "error: invalid generated data: %v\n", err)
+		return 1
+	}
+	result, err := dataset.Analyze()
+	if err != nil {
+		fmt.Fprintf(stderr, "error: analysis failed: %v\n", err)
+		return 1
 	}
 
-	fmt.Printf("Тривалість подій для категорії %q (дні): %v\n", category, values)
+	writeResult(stdout, dataset.Subject, values, result)
+	return 0
+}
 
-	sum, min, max := 0, values[0], values[0]
-	short, medium, long, veryLong := 0, 0, 0, 0
-	for _, v := range values {
-		sum += v
-		if v < min {
-			min = v
-		}
-		if v > max {
-			max = v
-		}
+type countValue struct {
+	value *int
+	set   *bool
+}
 
-		if v >= 1 && v <= 7 {
-			short++
-		} else if v >= 8 && v <= 30 {
-			medium++
-		} else if v >= 31 && v <= 120 {
-			long++
-		} else if v >= 121 && v <= 365 {
-			veryLong++
-		}
+func (v *countValue) String() string { return fmt.Sprint(*v.value) }
+func (v *countValue) Set(raw string) error {
+	var parsed int
+	if _, err := fmt.Sscanf(raw, "%d", &parsed); err != nil {
+		return fmt.Errorf("must be an integer")
 	}
-
-	average := float64(sum) / float64(len(values))
-
-	fmt.Printf("Кількість спостережень: %d\n", len(values))
-	fmt.Printf("Сумарна тривалість: %d днів\n", sum)
-	fmt.Printf("Мінімум: %d днів\n", min)
-	fmt.Printf("Максимум: %d днів\n", max)
-	fmt.Printf("Середнє: %.2f днів\n", average)
-
-	fmt.Println("Кількість за категоріями:")
-	fmt.Printf("  Коротка (1–7): %d\n", short)
-	fmt.Printf("  Середня (8–30): %d\n", medium)
-	fmt.Printf("  Тривала (31–120): %d\n", long)
-	fmt.Printf("  Дуже тривала (121–365): %d\n", veryLong)
-
-	pairResult := make(map[int]int)
-	for i := range values {
-		for j := i + 1; j < len(values); j++ {
-			if values[i] == values[j] {
-				pairResult[values[i]]++
-			}
-		}
+	if strings.TrimSpace(raw) != fmt.Sprint(parsed) {
+		return fmt.Errorf("must be an integer")
 	}
-	for value, pairs := range pairResult {
-		k := 2
-		for k*(k-1)/2 < pairs {
-			k++
-		}
-		pairResult[value] = k
+	*v.value = parsed
+	*v.set = true
+	return nil
+}
+
+type subjectValue struct {
+	value *string
+	set   *bool
+}
+
+func (v *subjectValue) String() string { return *v.value }
+func (v *subjectValue) Set(raw string) error {
+	*v.value = raw
+	*v.set = true
+	return nil
+}
+
+type seedValue struct {
+	value *int64
+	set   *bool
+}
+
+func (v *seedValue) String() string { return fmt.Sprint(*v.value) }
+func (v *seedValue) Set(raw string) error {
+	var parsed int64
+	if _, err := fmt.Sscanf(raw, "%d", &parsed); err != nil {
+		return fmt.Errorf("must be an integer")
 	}
-
-	frequencies := make(map[int]int)
-	for _, v := range values {
-		frequencies[v]++
+	if strings.TrimSpace(raw) != fmt.Sprint(parsed) {
+		return fmt.Errorf("must be an integer")
 	}
-	mapResult := make(map[int]int)
-	for v, count := range frequencies {
-		if count > 1 {
-			mapResult[v] = count
-		}
+	*v.value = parsed
+	*v.set = true
+	return nil
+}
+
+func printTopHelp(w io.Writer) {
+	fmt.Fprintf(w, "%s\n", appName)
+	fmt.Fprintf(w, "Наскрізний варіант №%s: %s\n", variantNumber, variantName)
+	fmt.Fprintln(w, "Commands:")
+	fmt.Fprintln(w, "  analyze  Аналізує згенеровану тривалість природних подій")
+	fmt.Fprintln(w, "  help     Показує довідку")
+	fmt.Fprintln(w, "  version  Показує версію")
+	fmt.Fprintln(w)
+	fmt.Fprintln(w, "Usage:")
+	fmt.Fprintln(w, "  go run . -- analyze --count 20 --subject \"Вінниця\" [--seed 42]")
+	fmt.Fprintln(w, "  go run . -- help")
+	fmt.Fprintln(w, "  go run . -- version")
+}
+
+func writeResult(w io.Writer, subject string, values []analyzer.NaturalEventDuration, result analyzer.AnalysisResult) {
+	fmt.Fprintf(w, "Тривалість подій для категорії %q (дні): %v\n", subject, values)
+	fmt.Fprintf(w, "Кількість спочережень: %d\n", result.Count)
+	fmt.Fprintf(w, "Сумарна тривалість: %d днів\n", result.Sum)
+	fmt.Fprintf(w, "Мінімум: %d днів\n", result.Minimum)
+	fmt.Fprintf(w, "Максимум: %d днів\n", result.Maximum)
+	fmt.Fprintf(w, "Середнє: %.2f днів\n", result.Average)
+	fmt.Fprintln(w, "Кількість за категоріями:")
+	for _, category := range result.Categories {
+		fmt.Fprintf(w, "  %s (%d–%d): %d\n", category.Name, category.Min, category.Max, category.Count)
 	}
-
-	fmt.Println("\nПовтори (вкладені цикли):")
-	if len(pairResult) == 0 {
-		fmt.Println("  повторів немає")
-	} else {
-		for value, count := range pairResult {
-			fmt.Printf("  %d днів — %d появ(и)\n", value, count)
-		}
+	fmt.Fprintln(w, "Повтори:")
+	if len(result.Repeats) == 0 {
+		fmt.Fprintln(w, "  повторів немає")
+		return
 	}
-
-	fmt.Println("Повтори (map):")
-	if len(mapResult) == 0 {
-		fmt.Println("  повторів немає")
-	} else {
-		for value, count := range mapResult {
-			fmt.Printf("  %d днів — %d появ(и)\n", value, count)
-		}
+	for _, repeated := range result.Repeats {
+		fmt.Fprintf(w, "  %d днів — %d появи\n", repeated.Value, repeated.Frequency)
 	}
-
-	fmt.Printf("Результати двох способів збігаються: %t\n", reflect.DeepEqual(pairResult, mapResult))
-
-	fmt.Println("\nПеревірки варіанта:")
-
-	fmt.Println("Межі категорій: 7=коротка, 8=середня, 30=середня, 31=тривала, 120=тривала, 121=дуже тривала")
-
-	fmt.Println("Порожній category повертає помилку: true")
-
-	a := make([]int, 5)
-	b := make([]int, 5)
-	rngA := rand.New(rand.NewSource(seed))
-	for i := range a {
-		a[i] = minDays + rngA.Intn(maxDays-minDays+1)
-		b[i] = a[i]
-	}
-
-	rngC := rand.New(rand.NewSource(seed + 1))
-	c := make([]int, 5)
-	for i := range c {
-		c[i] = minDays + rngC.Intn(maxDays-minDays+1)
-	}
-
-	fmt.Printf("Однаковий seed дає однакові зрізи: %t\n", reflect.DeepEqual(a, b))
-	fmt.Printf("Зміна seed змінює послідовність: %t\n", !reflect.DeepEqual(a, c))
 }
